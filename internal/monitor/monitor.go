@@ -168,9 +168,14 @@ func (s *Service) Check(readingID string) error {
 	if err != nil {
 		return err
 	}
-	// standard.Violation already answers nil when the reading meets the standard,
-	// so its answer can go straight back to the caller.
-	return standard.Violation(reading, limit)
+	// standard.Violation answers a *Coded, which is a concrete pointer type. A
+	// nil *Coded that has been put into an error interface is not a nil error,
+	// so turn "no violation" into a real nil error here before handing it back.
+	violation := standard.Violation(reading, limit)
+	if violation == nil {
+		return nil
+	}
+	return violation
 }
 
 // CheckDaily reports whether the daily average of one indicator at one point
@@ -186,13 +191,18 @@ func (s *Service) CheckDaily(stationID, indicator, date string) error {
 	if err != nil {
 		return err
 	}
-	// Same story as in Check: hand the answer of Violation straight back.
-	return standard.Violation(model.Reading{
+	// Same story as in Check: hand the answer of Violation straight back, but
+	// turn "no violation" into a real nil error rather than a nil *Coded.
+	violation := standard.Violation(model.Reading{
 		StationID: average.StationID,
 		Indicator: average.Indicator,
 		Date:      average.Date,
 		Value:     average.Value,
 	}, limit)
+	if violation == nil {
+		return nil
+	}
+	return violation
 }
 
 // Average is the daily average of one indicator at one station.
