@@ -1,0 +1,13 @@
+.git
+.gitignore
+.gitattributes
+Dockerfile
+.dockerignore
+README.md
+
+# Build output.
+/ecoday
+/ecoday.exe
+/cli.exe
+*.out
+*.test

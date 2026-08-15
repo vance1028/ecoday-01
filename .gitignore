@@ -1,0 +1,8 @@
+# Build output of the command.
+/ecoday
+/ecoday.exe
+/cli.exe
+
+# Test and coverage output.
+*.out
+*.test
